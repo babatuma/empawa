@@ -1,0 +1,170 @@
+apply plugin: "com.android.application"
+apply plugin: "com.facebook.react"
+
+import com.android.build.OutputFile
+
+/**
+ * Empawa Ghana Android App Build Configuration
+ * Configured for production App Store deployment
+ */
+
+def projectRoot = rootDir.absolutePath
+def reactNativeRoot = new File(["node", "--print", "require.resolve('react-native/package.json')"].execute(null, rootDir).text.trim()).parentFile.absolutePath
+
+project.ext.react = [
+    entryFile: "index.js",
+    root: projectRoot,
+    reactNativeDir: reactNativeRoot,
+    inputExcludes: ["android/**", "ios/**"],
+    enableHermes: true
+]
+
+apply from: "$reactNativeRoot/react.gradle"
+
+/**
+ * Set this to true to create two separate APKs instead of one
+ */
+def enableSeparateBuildPerCPUArchitecture = false
+
+/**
+ * Run Proguard to shrink the Java bytecode in release builds.
+ */
+def enableProguardInReleaseBuilds = false
+
+/**
+ * The preferred build flavor of JavaScriptCore.
+ */
+def jscFlavor = 'org.webkit:android-jsc:+'
+
+/**
+ * Whether to enable the Hermes JS engine.
+ */
+def enableHermes = project.ext.react.get("enableHermes", false);
+
+android {
+    compileSdkVersion rootProject.ext.compileSdkVersion
+    buildToolsVersion rootProject.ext.buildToolsVersion
+    namespace "com.empawa.ghana"
+    
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
+    }
+
+    defaultConfig {
+        applicationId "com.empawa.ghana"
+        minSdkVersion rootProject.ext.minSdkVersion
+        targetSdkVersion rootProject.ext.targetSdkVersion
+        versionCode 1
+        versionName "1.0.0"
+        
+        // Enable multidex for large APK
+        multiDexEnabled true
+        
+        // Admin-controlled remote config
+        buildConfigField "String", "API_BASE_URL", "\"https://84936735-220f-468d-8d9e-cd2643ef38f7-00-1y4umnwm5sgpj.worf.replit.dev/api\""
+        buildConfigField "String", "FEATURE_FLAG_ENDPOINT", "\"/admin/mobile-app/feature-flags\""
+    }
+
+    signingConfigs {
+        debug {
+            storeFile file('debug.keystore')
+            storePassword 'android'
+            keyAlias 'androiddebugkey'
+            keyPassword 'android'
+        }
+        release {
+            // Configured by CI/CD pipeline or manually for release builds
+            if (project.hasProperty('EMPAWA_UPLOAD_STORE_FILE')) {
+                storeFile file(EMPAWA_UPLOAD_STORE_FILE)
+                storePassword EMPAWA_UPLOAD_STORE_PASSWORD
+                keyAlias EMPAWA_UPLOAD_KEY_ALIAS
+                keyPassword EMPAWA_UPLOAD_KEY_PASSWORD
+            }
+        }
+    }
+
+    buildTypes {
+        debug {
+            signingConfig signingConfigs.debug
+            applicationIdSuffix ".debug"
+            debuggable true
+            minifyEnabled false
+            
+            // Development API URL
+            buildConfigField "String", "API_BASE_URL", "\"http://10.0.2.2:5000/api\""
+        }
+        release {
+            signingConfig signingConfigs.release
+            minifyEnabled enableProguardInReleaseBuilds
+            proguardFiles getDefaultProguardFile("proguard-android.txt"), "proguard-rules.pro"
+            
+            // Production API URL - controlled by Admin Command Center
+            buildConfigField "String", "API_BASE_URL", "\"https://84936735-220f-468d-8d9e-cd2643ef38f7-00-1y4umnwm5sgpj.worf.replit.dev/api\""
+        }
+    }
+
+    // Bundle configurations for App Store
+    bundle {
+        language {
+            enableSplit = false
+        }
+        density {
+            enableSplit = true
+        }
+        abi {
+            enableSplit = true
+        }
+    }
+
+    packagingOptions {
+        pickFirst "**/libc++_shared.so"
+        pickFirst "**/libjsc.so"
+        exclude "META-INF/DEPENDENCIES"
+        exclude "META-INF/LICENSE"
+        exclude "META-INF/LICENSE.txt"
+        exclude "META-INF/license.txt"
+        exclude "META-INF/NOTICE"
+        exclude "META-INF/NOTICE.txt"
+        exclude "META-INF/notice.txt"
+        exclude "META-INF/ASL2.0"
+    }
+}
+
+dependencies {
+    implementation fileTree(dir: "libs", include: ["*.jar"])
+    implementation "com.facebook.react:react-native:+"
+    implementation "androidx.swiperefreshlayout:swiperefreshlayout:1.0.0"
+    
+    // Firebase for push notifications (Admin controlled)
+    implementation 'com.google.firebase:firebase-analytics:21.3.0'
+    implementation 'com.google.firebase:firebase-messaging:23.2.1'
+    
+    debugImplementation("com.facebook.flipper:flipper:${FLIPPER_VERSION}") {
+      exclude group:'com.facebook.fbjni'
+    }
+    debugImplementation("com.facebook.flipper:flipper-network-plugin:${FLIPPER_VERSION}") {
+        exclude group:'com.facebook.flipper'
+        exclude group:'com.squareup.okhttp3', module:'okhttp'
+    }
+    debugImplementation("com.facebook.flipper:flipper-fresco-plugin:${FLIPPER_VERSION}") {
+        exclude group:'com.facebook.flipper'
+    }
+
+    if (enableHermes) {
+        def hermesPath = "../../node_modules/hermes-engine/android/";
+        debugImplementation files(hermesPath + "hermes-debug.aar")
+        releaseImplementation files(hermesPath + "hermes-release.aar")
+    } else {
+        implementation jscFlavor
+    }
+}
+
+// Firebase configuration
+apply plugin: 'com.google.gms.google-services'
+
+// Run this once to be able to run the application with BUCK
+task copyDownloadableDepsToLibs(type: Copy) {
+    from configurations.compile
+    into 'libs'
+}

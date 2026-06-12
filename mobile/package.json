@@ -1,0 +1,66 @@
+{
+  "name": "empawa-mobile",
+  "version": "1.0.0",
+  "description": "Empawa Ghana - Native iOS and Android Apps",
+  "main": "index.js",
+  "scripts": {
+    "android": "react-native run-android",
+    "ios": "react-native run-ios", 
+    "start": "react-native start",
+    "test": "jest",
+    "lint": "eslint . --ext .js,.jsx,.ts,.tsx",
+    
+    "build:android": "cd android && ./gradlew assembleRelease",
+    "build:ios": "cd ios && xcodebuild -workspace Empawa.xcworkspace -scheme Empawa -configuration Release archive",
+    "build:both": "node scripts/build-release.js both release",
+    "build:release": "node scripts/build-release.js",
+    
+    "bundle:android": "react-native bundle --platform android --dev false --entry-file index.js --bundle-output android/app/src/main/assets/index.android.bundle",
+    "bundle:ios": "react-native bundle --platform ios --dev false --entry-file index.js --bundle-output ios/main.jsbundle",
+    
+    "deploy:android": "cd android && ./gradlew publishBundle",
+    "deploy:ios": "cd ios && xcrun altool --upload-app --type ios --file dist/ios/Empawa.ipa --username YOUR_APPLE_ID --password YOUR_APP_SPECIFIC_PASSWORD",
+    
+    "admin:build": "node scripts/build-release.js both release",
+    "admin:deploy": "npm run admin:build && npm run deploy:android && npm run deploy:ios"
+  },
+  "dependencies": {
+    "react": "18.2.0",
+    "react-native": "0.72.6",
+    "@react-navigation/native": "^6.1.9",
+    "@react-navigation/stack": "^6.3.20",
+    "@react-navigation/bottom-tabs": "^6.5.11",
+    "react-native-screens": "^3.25.0",
+    "react-native-safe-area-context": "^4.7.4",
+    "react-native-gesture-handler": "^2.13.4",
+    "react-native-vector-icons": "^10.0.2",
+    "@react-native-async-storage/async-storage": "^1.19.5",
+    "react-native-push-notification": "^8.1.1",
+    "@react-native-camera/camera": "^7.1.2",
+    "react-native-config": "^1.5.1",
+    "axios": "^1.6.0"
+  },
+  "devDependencies": {
+    "@babel/core": "^7.20.0",
+    "@babel/preset-env": "^7.20.0",
+    "@babel/runtime": "^7.20.0",
+    "@react-native/eslint-config": "^0.72.2",
+    "@react-native/metro-config": "^0.72.11",
+    "@tsconfig/react-native": "^3.0.0",
+    "@types/react": "^18.0.24",
+    "@types/react-test-renderer": "^18.0.0",
+    "babel-jest": "^29.2.1",
+    "eslint": "^8.19.0",
+    "jest": "^29.2.1",
+    "metro-react-native-babel-preset": "0.76.8",
+    "prettier": "^2.4.1",
+    "react-test-renderer": "18.2.0",
+    "typescript": "4.8.4"
+  },
+  "jest": {
+    "preset": "react-native"
+  },
+  "engines": {
+    "node": ">=16"
+  }
+}

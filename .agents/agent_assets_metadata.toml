@@ -1,0 +1,8 @@
+uploads = []
+generated = []
+
+[[outputs]]
+id = "ncSLkolukPI2fnQatekRX"
+uri = "file://HANDOFF.md"
+type = "text"
+title = "Empawa — Complete Hand-off Document"

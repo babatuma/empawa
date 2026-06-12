@@ -1,0 +1,2 @@
+# Stripe has been completely removed from this application
+All payment processing uses Ghana Mobile Money exclusively

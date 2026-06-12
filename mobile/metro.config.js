@@ -1,0 +1,24 @@
+const {getDefaultConfig, mergeConfig} = require('@react-native/metro-config');
+
+/**
+ * Metro configuration
+ * https://facebook.github.io/metro/docs/configuration
+ *
+ * @type {import('metro-config').MetroConfig}
+ */
+const config = {
+  // Enable shared code between web and mobile
+  resolver: {
+    alias: {
+      '@shared': '../shared',
+      '@assets': '../attached_assets',
+    },
+  },
+  watchFolders: [
+    // Watch shared directory for changes
+    '../shared',
+    '../attached_assets',
+  ],
+};
+
+module.exports = mergeConfig(getDefaultConfig(__dirname), config);
